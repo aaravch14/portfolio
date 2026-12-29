@@ -66,8 +66,8 @@
   </style>
   <button id="open" aria-expanded="false" aria-controls="chat">✦ Ask about Aarav</button>
   <section hidden id="chat" role="dialog" aria-label="Ask about Aarav">
-  <header><div><b>Ask about Aarav</b><small>Portfolio assistant · Runs on your device</small></div><button aria-label="Close chat">✕</button></header>
-  <main role="log" aria-label="Conversation"><p>Hi! I can answer questions using Aarav’s portfolio. What would you like to know?</p></main>
+  <header><div><b>Ask about Aarav</b><small>AI chat · Vercel AI Gateway</small></div><button aria-label="Close chat">✕</button></header>
+  <main role="log" aria-label="Conversation"><p>Hi! I can answer questions using Aarav’s portfolio. Your questions go to an AI provider. Please leave out private details.</p></main>
   <nav><button>Skills</button><button>Projects</button><button>Education</button></nav>
   <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button>Send</button></form></section>`;
   const el=s=>root.querySelector(s);
@@ -81,13 +81,33 @@
   el('#open').onclick=()=>toggle(true);
   el('header button').onclick=()=>toggle(false);
   root.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
-  function ask(q){
-    if(!q)return;
+  let previous='', pending=false;
+  async function ask(q){
+    if(!q || pending)return;
+    pending=true;
+    const buttons=root.querySelectorAll('form button,nav button');
+    buttons.forEach(b=>b.disabled=true);
     const user=document.createElement('p'), reply=document.createElement('p');
     user.className='user';
     user.textContent=q;
     const [,text,url,label]=answer(q);
-    reply.textContent=text;
+    reply.textContent='Thinking…';
+    log.append(user,reply);
+    log.scrollTop=log.scrollHeight;
+    try {
+      const response=await fetch('/api/chat',{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({question:q,previous}),signal:AbortSignal.timeout(22000)
+      });
+      const data=await response.json();
+      if(!response.ok || !data.answer)throw Error();
+      reply.textContent=data.answer;
+    } catch {
+      reply.textContent='AI unavailable · Saved answer — '+text;
+    }
+    previous=q;
+    pending=false;
+    buttons.forEach(b=>b.disabled=false);
     if(url){
       const link=document.createElement('a');
       link.href=url;
@@ -95,11 +115,10 @@
       link.onclick=()=>toggle(false);
       reply.append(link);
     }
-    log.append(user,reply);
     while(log.children.length>41) log.firstChild.remove();
     log.scrollTop=log.scrollHeight;
-    input.focus();
+    if(!el("#chat").hidden) input.focus();
   }
-  el('form').onsubmit=e=>{e.preventDefault();ask(input.value.trim());input.value=''};
+  el('form').onsubmit=e=>{e.preventDefault();if(pending)return;ask(input.value.trim());input.value=''};
   root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ask(b.textContent));
 })();
