@@ -26,7 +26,12 @@ module.exports = async (req,res) => {
         messages:[{role:'system',content:profile},{role:'user',content:JSON.stringify({previousQuestion:previous,currentQuestion:question})}]
       })
     });
-    if(!response.ok) return fail(503,'gateway_'+response.status);
+    if(!response.ok) {
+      const {error}=await response.json().catch(()=>({}));
+      const msg=String(error?.message||'');
+      const reason=['credit','payment','billing','verification','verify','access denied','not enabled','not allowed','free tier','onboard','api key','permission','oidc','team','disabled','country','region','terms','activate','dashboard','model'].filter(w=>msg.toLowerCase().includes(w));
+      return fail(503,['gateway',response.status,String(error?.type||'').replace(/[^a-z_]/gi,'').slice(0,40),...reason].join('_'));
+    }
     const answer=(await response.json()).choices?.[0]?.message?.content?.trim();
     if(!answer) return fail(503,'empty');
     return res.status(200).json({answer});
