@@ -18,3 +18,13 @@ Open `index.html` in a browser or run `python3 -m http.server 8000` and visit ht
 ## GitHub Pages
 
 Publish the root of the main branch through Settings → Pages → Deploy from a branch.
+
+## Aarav AI on Vercel
+
+The chat endpoint uses LangChain to search the public portfolio, prepare a grounded prompt, call Cloudflare Workers AI when needed and attach sources. The static GitHub Pages copy uses saved replies when the API is unavailable.
+
+Run `npm ci` and `node --test` with Node.js 22 or newer. The tests use a mock model and local trace collector.
+
+Keep CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel's server environment. To enable optional tracing, add LANGSMITH_API_KEY as a sensitive production environment variable and redeploy. The default project is aarav-portfolio-ai. For EU workspaces also set LANGSMITH_ENDPOINT to https://eu.api.smith.langchain.com. Set LANGSMITH_TRACING=false to disable tracing. Never commit credentials.
+
+Ask “Where does Aarav study?” and open the Aarav AI run in LangSmith. Check the step durations and any errors. Trace inputs and outputs are hidden. The question and previous question are still sent to Cloudflare for generation when search finds a match.
