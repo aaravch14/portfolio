@@ -1,0 +1,37 @@
+[
+  {
+    "title":"Profile","href":"#top",
+    "terms":"introduction introduce role identity work job developer frontend name summary bio",
+    "text":"Aarav Chaudhary is a frontend developer who builds and deploys responsive websites with HTML and CSS. He studies at Bennett University."
+  },
+  {
+    "title":"Education","href":"#top",
+    "terms":"study studies studying education college school educational background enrolled attends university student",
+    "text":"Aarav Chaudhary studies at Bennett University."
+  },
+  {
+    "title":"Skills","href":"#top",
+    "terms":"skills skill expertise stack technologies tools coding programming languages knows know framework technical learning database ai",
+    "text":"Aarav uses HTML and CSS for responsive web development. He is familiar with retrieval-augmented generation (RAG) and Model Context Protocol (MCP). He is learning how web apps store and retrieve data using databases."
+  },
+  {
+    "title":"Eat-2-Fit","href":"#work",
+    "terms":"project projects built build created made example featured eat2fit food features dishes compare menu design price",
+    "text":"Aarav built Eat-2-Fit with HTML and CSS. This menu lets visitors compare six dishes by presenting each dish’s price, ingredients and nutrition in the same order."
+  },
+  {
+    "title":"About me","href":"#about",
+    "terms":"personality qualities traits strengths soft skills creative creativity testing mobile devices layouts approach problem solving detail",
+    "text":"Aarav describes himself as hardworking, persistent, analytical, detail-oriented, creative and curious. He refines layouts for phones and laptops, breaks computer science problems into testable steps and experiments with color, illustration and motion."
+  },
+  {
+    "title":"Contact","href":"#contact",
+    "terms":"hire collaborate reach message touch email connect contact mail",
+    "text":"Visitors can contact Aarav about projects using the contact form or the email link in the Contact Me section."
+  },
+  {
+    "title":"GitHub","href":"https://github.com/aaravch14",
+    "terms":"github repository repositories repo code source",
+    "text":"Aarav’s GitHub username is aaravch14. His portfolio links to the Eat-2-Fit repository."
+  }
+]

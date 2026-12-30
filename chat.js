@@ -86,7 +86,9 @@
   nav button:after{content:'';margin-left:auto;width:7px;height:7px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);transform:rotate(45deg)}
   p{border-radius:17px 17px 17px 4px;padding:12px 15px;background:var(--bg);width:fit-content;max-width:92%;margin:0 0 14px;overflow-wrap:anywhere;white-space:pre-wrap;animation:rise .2s}
   .user{margin-left:auto;background:var(--accent);color:var(--bg);border-radius:17px 17px 4px 17px}
-  a{display:block;margin-top:6px}
+  .refs{display:flex;align-items:center;flex-wrap:wrap;gap:7px;font-size:12px;color:var(--muted);margin-top:12px}
+  .refs a{padding:4px 8px;border-radius:9px;border:1px solid var(--line);text-decoration:none}
+  .refs a:hover{text-decoration:underline}
   .waiting{color:var(--muted);animation:pulse .85s infinite alternate}
   @keyframes pulse{to{opacity:.55}}
   form{margin:0 14px;padding:7px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
@@ -168,7 +170,7 @@
     const user=document.createElement('p'), reply=document.createElement('p');
     user.className='user';
     user.textContent=q;
-    const [,text,url,label]=answer(q);
+    let sources=[];
     reply.textContent='Thinking…';
     el("#intro").hidden=true;reply.className="waiting";
     log.append(user,reply);
@@ -181,19 +183,29 @@
       const data=await response.json();
       if(!response.ok || !data.answer)throw Error();
       reply.textContent=data.answer;
+      sources=data.sources||[];
     } catch {
+      const [,text,url,label]=answer(q);
+      if(url)sources=[{title:label,href:url}];
       reply.textContent='AI unavailable · Saved answer — '+text;
     }
     reply.className="";
     previous=q;
     pending=false;
     buttons.forEach(b=>b.disabled=false);
-    if(url){
+    if(sources.length){
+      const row=document.createElement('div');
+      row.className='refs';
+      row.textContent='Sources ';
+      for(const {href:url,title:label} of sources){
+      if(!['#top','#work','#contact','#about','https://github.com/aaravch14','https://github.com/aaravch14/Eat-2-Fit'].includes(url))continue;
       const link=document.createElement('a');
       link.href=url;
       link.textContent=label;
       link.onclick=()=>toggle(false);
-      reply.append(link);
+      row.append(link);
+      }
+      reply.append(row);
     }
     while(log.children.length>41) log.firstChild.remove();
     main.scrollTop=main.scrollHeight;
