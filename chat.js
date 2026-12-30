@@ -132,7 +132,7 @@
   <button id="size" aria-label="Expand chat" title="Expand chat">${expand}</button>
   ${action('close','Close chat','M5 5L19 19M19 5L5 19')}</header>
   <main><div id="intro">${robot()}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies. AI requests may be traced for performance. Message content is hidden from traces.</span>
-  <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
+  <nav>${['Show GitHub projects','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
   <div role="log" aria-label="Conversation"></div></main>
   <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button id="mic" type="button" aria-label="Dictate question"></button>${action('send','Send question','M2 3L23 12L2 21V14L16 12L2 10Z')}</form>
   <small role="status">Voice may use your browser’s speech service. Avoid private details.</small>
@@ -305,7 +305,8 @@
       row.className='refs';
       row.textContent='Sources ';
       for(const {href:url,title:label} of sources){
-      if(!['#top','#work','#contact','#about','https://github.com/aaravch14','https://github.com/aaravch14/Eat-2-Fit'].includes(url))continue;
+      if(!['#top','#work','#contact','#about','https://github.com/aaravch14','https://github.com/aaravch14/Eat-2-Fit'].includes(url) &&
+         !/^https:\/\/github\.com\/aaravch14\/(?!\.{1,2}$)[a-zA-Z0-9_.-]+$/.test(url))continue;
       const link=document.createElement('a');
       link.href=url;
       link.textContent=label;

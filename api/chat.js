@@ -1,3 +1,4 @@
+const {projectReply}=require('../lib/projects');
 const retrieve=require('../lib/retrieve');
 const unknown="I couldn’t find that in Aarav’s public portfolio.";
 const {RunnableLambda,RunnableSequence}=require('@langchain/core/runnables');
@@ -11,7 +12,11 @@ function step(name,fn){
 
 const chain=RunnableSequence.from([
   step('Search portfolio',({question,previous})=>{
-    const hits=retrieve(question,previous);
+    return {question,previous,hits:retrieve(question,previous)};
+  }),
+  step('MCP · list_public_projects',async ({question,previous,hits})=>{
+    const reply=await projectReply({question,previous,hits});
+    if(reply) return reply;
     if(hits.length) return {question,previous,hits};
     const greeting=/^(hi|hey|hello)[!. ]*$/i.test(question.trim());
     return {answer:greeting?'Hi! Ask me about Aarav’s skills, projects or studies.':unknown,sources:[]};
