@@ -121,7 +121,16 @@ header button{top:12px}
 @keyframes enterCard{from{opacity:.3;translate:0 24px}to{opacity:1;translate:0 0}}
 }}
 </style>
-<body id="top"><header><button aria-label="Toggle light theme" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></header>
+<style>
+#inquiry{width:min(60%,650px);display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left;margin:28px 0}
+#inquiry label{font-size:14px;font-weight:600}
+#inquiry label:last-of-type,#inquiry output,#inquiry button{grid-column:1/-1}
+#inquiry input,#inquiry textarea{width:100%;display:block;background:var(--panel);color:var(--ink);border-radius:12px;border:1px solid var(--line);padding:14px;font:16px Arial;margin-top:8px;resize:vertical;outline-color:var(--accent)}
+#inquiry input[hidden]{display:none}
+#inquiry button{background:var(--accent);color:var(--bg);border-radius:12px;padding:14px 22px;font-size:16px}
+#inquiry output{font:14px/1.5 Arial;color:var(--muted)}
+@media(max-width:760px){#inquiry{width:100%;grid-template-columns:100%}#contact canvas{position:static;transform:none;display:block;margin:auto;width:55%}}
+</style><body id="top"><header><button aria-label="Toggle light theme" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></svg></button></header>
 <main><section>
 <h1>Aarav Chaudhary</h1>
 <p class="role">Frontend Developer</p>
@@ -167,6 +176,14 @@ header button{top:12px}
 </ul>
 <div id="contact"><small>CONTACT ME</small><h2>Let’s talk 👋</h2>
 <p>Have a project in mind or a question about my work?</p>
+<form id="inquiry" method="post" action="/api/contact">
+<label>Name<input name="name" autocomplete="name" maxlength="80" required></label>
+<label>Email<input type="email" name="email" autocomplete="email" maxlength="254" required></label>
+<label>Message<textarea name="message" rows="4" maxlength="2000" required placeholder="What would you like to work on?"></textarea></label>
+<input hidden name="website" autocomplete="off">
+<button>Open email app →</button>
+<output role="status">Review and send your message in your email app.</output>
+</form>
 <div class="email"><a href="mailto:s24cseu2496@bennett.edu.in">s24cseu2496@bennett.edu.in</a><button id="copy">Copy email</button></div><canvas aria-hidden="true" width="1050" height="1050"></canvas></div>
 </main>
 <footer>© Aarav Chaudhary<a href="#top">Back to top</a></footer>
@@ -228,4 +245,4 @@ function animate(time){
  requestAnimationFrame(animate)
 }
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)requestAnimationFrame(animate)
-</script><script src="chat.js"></script></body></html>
+</script><script src="chat.js"></script><script src="contact.js"></script></body></html>
