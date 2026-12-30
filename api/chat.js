@@ -2,7 +2,7 @@ const retrieve=require('../lib/retrieve');
 const unknown="I couldn’t find that in Aarav’s public portfolio.";
 const {RunnableLambda,RunnableSequence}=require('@langchain/core/runnables');
 const {LangChainTracer}=require('@langchain/core/tracers/tracer_langchain');
-const {Client}=require('langsmith');
+const {Client,AgentAddress}=require('langsmith');
 const {waitUntil}=require('@vercel/functions');
 
 function step(name,fn){
@@ -57,8 +57,13 @@ function tracing(){
   const apiKey=process.env.LANGSMITH_API_KEY?.trim();
   if(!apiKey || process.env.LANGSMITH_TRACING==='false') return {};
   try {
-    const client=new Client({apiKey,hideInputs:true,hideOutputs:true,timeout_ms:3500});
-    const tracer=new LangChainTracer({client,projectName:process.env.LANGSMITH_PROJECT||'aarav-portfolio-ai'});
+    const address=new AgentAddress(
+      process.env.LANGSMITH_AGENT_ID?.trim() || 'portfolio-chatbox-longsmith',
+      process.env.LANGSMITH_AGENT_ENVIRONMENT?.trim() || 'local'
+    );
+    const apiUrl=process.env.LANGSMITH_ENDPOINT?.trim() || 'https://aws.api.smith.langchain.com';
+    const client=new Client({apiKey,apiUrl,hideInputs:true,hideOutputs:true,timeout_ms:3500});
+    const tracer=new LangChainTracer({client,address});
     tracer.awaitHandlers=true;
     return {client,tracer};
   } catch {

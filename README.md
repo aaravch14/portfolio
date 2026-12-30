@@ -25,6 +25,6 @@ The chat endpoint uses LangChain to search the public portfolio, prepare a groun
 
 Run `npm ci` and `node --test` with Node.js 22 or newer. The tests use a mock model and local trace collector.
 
-Keep CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel's server environment. To enable optional tracing, add LANGSMITH_API_KEY as a sensitive production environment variable and redeploy. The default project is aarav-portfolio-ai. For EU workspaces also set LANGSMITH_ENDPOINT to https://eu.api.smith.langchain.com. Set LANGSMITH_TRACING=false to disable tracing. Never commit credentials.
+Keep CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN in Vercel's server environment. To enable optional tracing, add LANGSMITH_API_KEY as a sensitive production environment variable and redeploy. The tracer uses the agent portfolio-chatbox-longsmith in Local on https://aws.api.smith.langchain.com. Override with LANGSMITH_AGENT_ID, LANGSMITH_AGENT_ENVIRONMENT and LANGSMITH_ENDPOINT. The explicit agent address takes precedence over LANGSMITH_PROJECT. For EU workspaces also set LANGSMITH_ENDPOINT to https://eu.api.smith.langchain.com. Set LANGSMITH_TRACING=false to disable tracing. Never commit credentials.
 
 Ask “Where does Aarav study?” and open the Aarav AI run in LangSmith. Check the step durations and any errors. Trace inputs and outputs are hidden. The question and previous question are still sent to Cloudflare for generation when search finds a match.

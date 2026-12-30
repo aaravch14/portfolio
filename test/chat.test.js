@@ -24,7 +24,7 @@ test('chat works without tracing and sends private traces to a local collector',
   t.after(()=>server.close());
   Object.assign(process.env,{
     LANGSMITH_ENDPOINT:'http://127.0.0.1:'+server.address().port,
-    LANGSMITH_API_KEY:'local-test',LANGSMITH_TRACING:'true',
+    LANGSMITH_PROJECT:'aarav-portfolio-ai',LANGSMITH_API_KEY:'local-test',LANGSMITH_TRACING:'true',
     CLOUDFLARE_ACCOUNT_ID:'a'.repeat(32),CLOUDFLARE_API_TOKEN:'mock'
   });
   const original=global.fetch;
@@ -41,5 +41,6 @@ test('chat works without tracing and sends private traces to a local collector',
     await new Promise(resolve=>setTimeout(resolve,50));
   const traces=payloads.join('');
   assert.ok(traces.includes('Aarav AI') && traces.includes('Search portfolio') && traces.includes('Attach sources'));
+  assert.ok(traces.includes('lrn:agents/portfolio-chatbox-longsmith/environments/local'));
   assert.ok(!traces.includes('private-456')&&!traces.includes('mock-answer-123'));
 });
