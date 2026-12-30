@@ -44,16 +44,34 @@
   document.body.append(host);
   const root=host.attachShadow({mode:'open'});
   const icon=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const robot=()=>`<svg class="robot" aria-hidden="true" viewBox="0 0 80 80">
-    <path stroke="#68ddea" stroke-width="4" d="M40 10v13"/>
-    <circle cx="40" cy="9" r="5" fill="#70ffea"/>
-    <rect x="3" y="34" width="74" height="19" rx="7" fill="#788cff"/>
-    <rect x="10" y="18" width="60" height="49" rx="19" fill="#8ae8ff"/>
-    <path d="M11 47q2 14 18 14h22q16 0 18-14v4q-2 17-18 17H29Q12 68 11 51Z" fill="#7595ff"/>
-    <rect x="16" y="25" width="48" height="33" rx="14" fill="#0a1733"/>
-    <g class="eyes" fill="#68ffdf"><rect x="26" y="33" width="7" height="12" rx="3.5"/><rect x="47" y="33" width="7" height="12" rx="3.5"/></g>
-    <path d="M35 48q5 5 10 0" fill="none" stroke="#98faff" stroke-width="2.6" stroke-linecap="round"/>
-  </svg>`;
+  let faceId=0;
+  function robot(){
+    const id='bot'+faceId++;
+    const eye=x=>`<g transform="translate(${x} 131)">
+      <circle r="37" fill="#eefaff"/>
+      <circle r="35" fill="url(#${id}iris)" stroke="#4085af" stroke-width="2"/>
+      <circle r="29" fill="#080d16" stroke="#213d53" stroke-width="2"/>
+      <g class="eyes">
+        <circle r="27" fill="url(#${id}lens)"/>
+        <path d="M-24 4Q0 17 24 4Q20 25 0 25T-24 4" fill="#566374" opacity=".64"/>
+        <path d="M9-22Q19-19 23-5L16-1 5-13Z" fill="#f3f9ff" opacity=".87"/>
+        <path d="M-21-1Q-20-16-8-20" stroke="#ecf9ff" opacity=".27" stroke-width="3" fill="none"/>
+      </g></g>`;
+    return `<svg class="robot" aria-hidden="true" viewBox="40 30 286 216">
+    <defs>
+      <linearGradient id="${id}shell" x1=".2" y1="1" x2=".72" y2="0">
+        <stop stop-color="#9cadb5"/><stop offset=".4" stop-color="#d5dfe4"/><stop offset=".78" stop-color="#f4f6fa"/><stop offset="1" stop-color="#fff"/>
+      </linearGradient>
+      <linearGradient id="${id}ear"><stop stop-color="#9baeb6"/><stop offset=".26" stop-color="#e2ebf0"/><stop offset="1" stop-color="#728691"/></linearGradient>
+      <linearGradient id="${id}iris" x2="0" y2="1"><stop stop-color="#397d9c"/><stop offset=".45" stop-color="#82cef9"/><stop offset="1" stop-color="#5095c6"/></linearGradient>
+      <radialGradient id="${id}lens" cx=".35" cy=".26"><stop stop-color="#182736"/><stop offset="1" stop-color="#030507"/></radialGradient>
+    </defs>
+    <ellipse cx="72" cy="127" rx="28" ry="43" fill="url(#${id}ear)"/>
+    <ellipse cx="295" cy="127" rx="27" ry="43" fill="url(#${id}shell)"/>
+    <circle cx="114" cy="42" r="7" fill="url(#${id}shell)"/><circle cx="245" cy="42" r="7" fill="url(#${id}shell)"/>
+    <path d="M140 42H228Q295 42 295 121V137Q295 214 226 214H169Q164 214 158 218L127 241Q121 246 120 237L116 215Q115 211 109 208Q72 193 72 137V120Q72 42 140 42Z" fill="url(#${id}shell)" stroke="#bacbd5" stroke-width="1.4"/>
+    ${eye(141)}${eye(232)}</svg>`;
+  }
   const expand=icon('M4 10V4h6M14 20h6v-6M4 4l6 6m4 4 6 6');
   const action=(id,title,path)=>`<button id="${id}" title="${title}" aria-label="${title}">${icon(path)}</button>`;
   root.innerHTML=`<style>
@@ -66,7 +84,7 @@
   button:hover{color:var(--accent);background:var(--line)}
   button:focus-visible{outline:2px solid var(--accent)}
   .robot{width:40px;filter:drop-shadow(0 0 7px #4da6ff70);flex-shrink:0}
-  @media(prefers-reduced-motion:no-preference){.eyes{transform-origin:40px 39px;animation:blink 5s infinite}} @keyframes blink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
+  @media(prefers-reduced-motion:no-preference){.eyes{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}} @keyframes blink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
   @keyframes rise{from{opacity:0;transform:translateY(9px)}}
   #open{padding:6px 19px 6px 9px;gap:9px;border-radius:40px;font-weight:650;font-size:14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(125deg,#58ead7,#8382ff) border-box;border:1px solid transparent;box-shadow:0 6px 28px #0004,0 0 25px #47dbea24}
   #chat{position:fixed;display:flex;flex-direction:column;overflow:hidden;border-radius:25px;border:1px solid var(--line);background:radial-gradient(ellipse at 40% 0%,#457aef21,transparent 65%),var(--panel);box-shadow:0 24px 90px #0006,0 0 0 1px #60e7fc20;animation:rise .22s ease-out}
