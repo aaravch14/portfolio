@@ -92,6 +92,11 @@
   .waiting{color:var(--muted);animation:pulse .85s infinite alternate}
   @keyframes pulse{to{opacity:.55}}
   form{margin:0 14px;padding:7px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+  #mic{background:transparent;color:var(--accent);flex-shrink:0}
+  #mic:hover{background:var(--line)}
+  #mic[aria-pressed=true]{background:#ff647c;color:#160611}
+  #mic svg{width:22px;height:22px}
+  #mic[aria-pressed=true] svg{fill:currentColor}
   form:focus-within{border-color:var(--accent)}
   input{flex:1;min-width:0;padding-left:9px;outline:none;font-size:16px}
   input::placeholder{color:var(--muted)}
@@ -109,8 +114,8 @@
   <main><div id="intro">${robot()}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
   <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
   <div role="log" aria-label="Conversation"></div></main>
-  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off">${action('send','Send question','M12 20V4M5 11l7-7 7 7')}</form>
-  <small>Cloudflare Workers AI · Leave out private details</small>
+  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button id="mic" type="button" aria-label="Dictate question"></button>${action('send','Send question','M12 20V4M5 11l7-7 7 7')}</form>
+  <small role="status">Voice may use your browser’s speech service. Avoid private details.</small>
   <div id="grip" title="Drag to resize">${icon('M5 18L18 5M5 12l7-7')}</div></section>`;
   const el=s=>root.querySelector(s);
   const panel=el('#chat'),log=el('[role=log]'),input=el('input'),main=el('main');
@@ -152,6 +157,7 @@
     layout();
   };
   function toggle(open){
+    if(!open)cancelVoice();
     el('#chat').hidden=!open;
     el('#open').hidden=open;
     el('#open').setAttribute('aria-expanded',String(open));
@@ -161,9 +167,90 @@
   el('#close').onclick=()=>toggle(false);
   root.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
   let previous='', pending=false;
+  const mic=el('#mic'),hint=el('small'),defaultHint=hint.textContent;
+  const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const microphone=icon('M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0z M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6');
+  let session=null;
+  function voiceUI(active,message){
+    mic.innerHTML=active?icon('M6 6h12v12H6z'):microphone;
+    mic.title=mic.ariaLabel=active?'Stop listening':'Dictate question';
+    mic.setAttribute('aria-pressed',String(active));
+    input.readOnly=active;
+    for(const button of root.querySelectorAll('#send,nav button'))button.disabled=active||pending;
+    hint.textContent=message;
+  }
+  function finish(message,abort=false){
+    const old=session;
+    session=null;
+    clearTimeout(old?.timer);
+    if(abort)old?.abort();
+    voiceUI(false,message);
+  }
+  function cancelVoice(){
+    if(session)finish(defaultHint,true);
+  }
+  window.addEventListener('pagehide',cancelVoice);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelVoice()});
+  input.addEventListener('input',()=>{hint.textContent=defaultHint});
+  mic.onclick=()=>{
+    if(pending)return;
+    if(session){
+      const current=session;
+      hint.textContent='Finishing dictation…';
+      clearTimeout(current.timer);
+      current.timer=setTimeout(cancelVoice,3500);
+      current.stop();
+      return;
+    }
+    if(!Speech){
+      hint.textContent='Voice unavailable here. Try Chrome or your keyboard mic.';
+      return;
+    }
+    const prefix=input.value.trimStart();
+    if(prefix.length>=250){hint.textContent='Shorten your question first (250 characters max).';return}
+    try{
+      const rec=session=new Speech();
+      rec.lang=navigator.languages?.find(l=>/^en\b/i.test(l))||'en-IN';
+      rec.continuous=false;
+      rec.interimResults=true;
+      let heard=false,clipped=false;
+      voiceUI(true,'Allow microphone access to dictate in English.');
+      rec.onstart=()=>{if(session===rec)hint.textContent='Listening… Tap the square to stop.'};
+      rec.onresult=e=>{
+        if(session!==rec)return;
+        const words=Array.from(e.results,r=>r[0].transcript.trim()).join(' ').trim();
+        if(!words)return;
+        heard=true;
+        const draft=[prefix.trimEnd(),words].filter(Boolean).join(' ');
+        clipped=draft.length>250;
+        input.value=draft.slice(0,250);
+        input.scrollLeft=input.scrollWidth;
+      };
+      rec.onerror=e=>{
+        if(session!==rec)return;
+        const errors={
+          'not-allowed':'Mic blocked. Allow microphone access in site settings.',
+          'service-not-allowed':'Speech service blocked. Try your keyboard mic.',
+          'no-speech':'No speech heard. Tap the mic to try again.',
+          'audio-capture':'No microphone available. Check your device.',
+          network:'Speech service unavailable. Try again or type.'
+        };
+        finish(errors[e.error]||'Dictation stopped. Try again or type.');
+      };
+      rec.onend=()=>{
+        if(session!==rec)return;
+        finish(clipped?'Trimmed to 250 characters. Review before sending.':
+          heard?'Review your question, then tap Send.':'No speech heard. Tap the mic to try again.');
+      };
+      rec.timer=setTimeout(()=>finish('Dictation timed out. Review your question.',true),30000);
+      rec.start();
+    }catch{finish('Couldn’t start dictation. Try again or type.',true)}
+  };
+  voiceUI(false,defaultHint);
   async function ask(q){
     if(!q || pending)return;
     if(root.activeElement?.closest('nav')) el('#close').focus();
+    hint.textContent=defaultHint;
     pending=true;
     const buttons=root.querySelectorAll('form button,nav button');
     buttons.forEach(b=>b.disabled=true);
@@ -210,6 +297,6 @@
     while(log.children.length>41) log.firstChild.remove();
     main.scrollTop=main.scrollHeight;
   }
-  el('form').onsubmit=e=>{e.preventDefault();if(pending)return;ask(input.value.trim());input.value=''};
+  el('form').onsubmit=e=>{e.preventDefault();if(pending||session)return;ask(input.value.trim());input.value=''};
   root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ask(b.textContent));
 })();
