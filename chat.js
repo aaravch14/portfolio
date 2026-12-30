@@ -102,9 +102,8 @@
   <button id="open" aria-expanded="false" aria-controls="chat">${robot()}Ask about Aarav</button>
   <section hidden id="chat" role="dialog" aria-label="Ask about Aarav">
   <header>${robot()}<b>Aarav AI</b>
-  ${action('reset','New chat','M12 5v14M5 12h14')}
   <button id="size" aria-label="Expand chat" title="Expand chat">${expand}</button>
-  ${action('close','Minimize chat','M5 12h14')}</header>
+  ${action('close','Close chat','M5 5L19 19M19 5L5 19')}</header>
   <main><div id="intro">${robot()}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
   <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
   <div role="log" aria-label="Conversation"></div></main>
@@ -150,9 +149,6 @@
     b.ariaLabel=b.title=full?'Restore chat':'Expand chat';
     layout();
   };
-  el('#reset').onclick=()=>{
-    previous='';log.replaceChildren();el('#intro').hidden=false;input.value='';input.focus();
-  };
   function toggle(open){
     el('#chat').hidden=!open;
     el('#open').hidden=open;
@@ -167,7 +163,7 @@
     if(!q || pending)return;
     if(root.activeElement?.closest('nav')) el('#close').focus();
     pending=true;
-    const buttons=root.querySelectorAll('form button,nav button,#reset');
+    const buttons=root.querySelectorAll('form button,nav button');
     buttons.forEach(b=>b.disabled=true);
     const user=document.createElement('p'), reply=document.createElement('p');
     user.className='user';
