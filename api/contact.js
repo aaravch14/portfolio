@@ -1,10 +1,12 @@
 let start=0, count=0;
 module.exports=async(req,res)=>{
-  const {SUPABASE_URL:url,SUPABASE_SECRET_KEY:key,RESEND_API_KEY:token,CONTACT_TO:to,CONTACT_FROM:from}=process.env;
+  const {SUPABASE_URL:url,SUPABASE_SECRET_KEY:key,CONTACT_FROM:from}=process.env;
+  const token=(process.env.RESEND_API_KEY || process.env.resend || "").trim();
+  const to=(process.env.CONTACT_TO || process.env.contact || "").trim();
   const ready=Boolean(key && /^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url));
   res.setHeader('Cache-Control','no-store');
   const fail=status=>res.status(status).json({saved:false});
-  if(req.method==='GET')return res.json({ready});
+  if(req.method==='GET')return res.json({ready, notificationsConfigured:Boolean(token && to)});
   if(req.method!=='POST')return fail(405);
   if(!/^application\/json\b/i.test(req.headers['content-type']||''))return fail(415);
   const data=req.body||{};
