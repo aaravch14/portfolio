@@ -1,4 +1,3 @@
-const { getVercelOidcToken } = require('@vercel/oidc');
 const profile = `You answer only questions about Aarav Chaudhary, in third person, using these public facts.
 Aarav is a frontend developer studying at Bennett University. He builds responsive sites using HTML and CSS and tests on phones and laptops. He is familiar with RAG and MCP and learning how apps store and retrieve data in databases.
 He built Eat-2-Fit, an HTML and CSS menu comparing prices, ingredients and nutrition for six dishes.
@@ -16,23 +15,20 @@ module.exports = async (req,res) => {
   if(Date.now()-start>=60000){start=Date.now();count=0;}
   if(++count>30) return fail(429,'busy');
   try {
-    const token = process.env.AI_GATEWAY_API_KEY || await getVercelOidcToken();
-    if(!token) return fail(503,'auth');
-    const response = await fetch('https://ai-gateway.vercel.sh/v1/chat/completions',{
-      method:'POST',signal:AbortSignal.timeout(18000),
+    const account=process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+    const token=process.env.CLOUDFLARE_API_TOKEN?.trim();
+    if(!token || !/^[a-f0-9]{32}$/i.test(account||'')) return fail(503,'cloudflare_configuration');
+    const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/google/gemma-4-26b-a4b-it`,{
+      method:'POST',signal:AbortSignal.timeout(18000),redirect:'error',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({
-        model:'nvidia/nemotron-3.5-lightning-free',max_tokens:650,
+        max_tokens:200,temperature:0.2,
         messages:[{role:'system',content:profile},{role:'user',content:JSON.stringify({previousQuestion:previous,currentQuestion:question})}]
       })
     });
-    if(!response.ok) {
-      const {error}=await response.json().catch(()=>({}));
-      const msg=String(error?.message||'');
-      const reason=['credit','payment','billing','verification','verify','access denied','not enabled','not allowed','free tier','onboard','api key','permission','oidc','team','disabled','country','region','terms','activate','dashboard','model'].filter(w=>msg.toLowerCase().includes(w));
-      return fail(503,['gateway',response.status,String(error?.type||'').replace(/[^a-z_]/gi,'').slice(0,40),...reason].join('_'));
-    }
-    const answer=(await response.json()).choices?.[0]?.message?.content?.trim();
+    if(!response.ok) return fail(503,'cloudflare_'+response.status);
+    const {result}=await response.json();
+    const answer=(result?.choices?.[0]?.message?.content ?? result?.response)?.trim();
     if(!answer) return fail(503,'empty');
     return res.status(200).json({answer});
   } catch(e) {return fail(503,e.name==='TimeoutError'?'timeout':'unavailable');}

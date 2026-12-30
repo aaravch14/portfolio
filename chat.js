@@ -66,7 +66,7 @@
   </style>
   <button id="open" aria-expanded="false" aria-controls="chat">✦ Ask about Aarav</button>
   <section hidden id="chat" role="dialog" aria-label="Ask about Aarav">
-  <header><div><b>Ask about Aarav</b><small>AI chat · Vercel AI Gateway</small></div><button aria-label="Close chat">✕</button></header>
+  <header><div><b>Ask about Aarav</b><small>AI chat · Cloudflare Workers AI</small></div><button aria-label="Close chat">✕</button></header>
   <main role="log" aria-label="Conversation"><p>Hi! I can answer questions using Aarav’s portfolio. Your questions go to an AI provider. Please leave out private details.</p></main>
   <nav><button>Skills</button><button>Projects</button><button>Education</button></nav>
   <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button>Send</button></form></section>`;
