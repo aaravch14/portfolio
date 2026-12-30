@@ -44,8 +44,15 @@
   document.body.append(host);
   const root=host.attachShadow({mode:'open'});
   const icon=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
-  const orb=`<svg class="orb" aria-hidden="true" viewBox="-52 -52 104 104" fill="none">
-    ${Array.from({length:36},(_,i)=>`<ellipse rx="${34+10*Math.sin(i*Math.PI/9)}" ry="20" transform="rotate(${i*5})" stroke="hsl(${171+i*2} 89% 66%)" stroke-width="1.4" opacity=".84"/>`).join('')}
+  const robot=()=>`<svg class="robot" aria-hidden="true" viewBox="0 0 80 80">
+    <path stroke="#68ddea" stroke-width="4" d="M40 10v13"/>
+    <circle cx="40" cy="9" r="5" fill="#70ffea"/>
+    <rect x="3" y="34" width="74" height="19" rx="7" fill="#788cff"/>
+    <rect x="10" y="18" width="60" height="49" rx="19" fill="#8ae8ff"/>
+    <path d="M11 47q2 14 18 14h22q16 0 18-14v4q-2 17-18 17H29Q12 68 11 51Z" fill="#7595ff"/>
+    <rect x="16" y="25" width="48" height="33" rx="14" fill="#0a1733"/>
+    <g class="eyes" fill="#68ffdf"><rect x="26" y="33" width="7" height="12" rx="3.5"/><rect x="47" y="33" width="7" height="12" rx="3.5"/></g>
+    <path d="M35 48q5 5 10 0" fill="none" stroke="#98faff" stroke-width="2.6" stroke-linecap="round"/>
   </svg>`;
   const expand=icon('M4 10V4h6M14 20h6v-6M4 4l6 6m4 4 6 6');
   const action=(id,title,path)=>`<button id="${id}" title="${title}" aria-label="${title}">${icon(path)}</button>`;
@@ -58,8 +65,8 @@
   button:disabled{opacity:.5;cursor:wait}
   button:hover{color:var(--accent);background:var(--line)}
   button:focus-visible{outline:2px solid var(--accent)}
-  .orb{width:40px;filter:drop-shadow(0 0 7px #4da6ff70);animation:spin 26s linear infinite}
-  @keyframes spin{to{transform:rotate(360deg)}}
+  .robot{width:40px;filter:drop-shadow(0 0 7px #4da6ff70);flex-shrink:0}
+  @media(prefers-reduced-motion:no-preference){.eyes{transform-origin:40px 39px;animation:blink 5s infinite}} @keyframes blink{0%,90%,96%,100%{transform:scaleY(1)}93%{transform:scaleY(.08)}}
   @keyframes rise{from{opacity:0;transform:translateY(9px)}}
   #open{padding:6px 19px 6px 9px;gap:9px;border-radius:40px;font-weight:650;font-size:14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(125deg,#58ead7,#8382ff) border-box;border:1px solid transparent;box-shadow:0 6px 28px #0004,0 0 25px #47dbea24}
   #chat{position:fixed;display:flex;flex-direction:column;overflow:hidden;border-radius:25px;border:1px solid var(--line);background:radial-gradient(ellipse at 40% 0%,#457aef21,transparent 65%),var(--panel);box-shadow:0 24px 90px #0006,0 0 0 1px #60e7fc20;animation:rise .22s ease-out}
@@ -70,7 +77,7 @@
   header button{color:var(--muted)}
   main{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
   #intro{text-align:center;max-width:415px;margin:auto}
-  #intro .orb{width:86px;display:block;margin:6px auto 12px}
+  #intro .robot{width:86px;display:block;margin:6px auto 12px}
   h2{font-size:25px;letter-spacing:-1px;margin:0 0 5px}
   #intro span{color:var(--muted);font-size:14px}
   nav{display:grid;gap:8px;margin:22px 0 0}
@@ -89,16 +96,16 @@
   form button,form button:hover{background:var(--accent);color:var(--bg)}
   small{font-size:11px;text-align:center;color:var(--muted);padding:9px 4px 13px}
   #grip{position:absolute;left:0;top:0;padding:5px;width:24px;height:24px;cursor:nwse-resize;touch-action:none;color:var(--muted)}
-  @media(max-width:560px){header{cursor:auto;padding:9px}#grip{display:none}#intro .orb{width:62px}nav{margin-top:14px}}
-  @media(prefers-reduced-motion:reduce){*,.orb,.waiting,#chat{animation:none}}
+  @media(max-width:560px){header{cursor:auto;padding:9px}#grip{display:none}#intro .robot{width:62px}nav{margin-top:14px}}
+  @media(prefers-reduced-motion:reduce){*,.robot,.waiting,#chat{animation:none}}
   </style>
-  <button id="open" aria-expanded="false" aria-controls="chat">${orb}Ask about Aarav</button>
+  <button id="open" aria-expanded="false" aria-controls="chat">${robot()}Ask about Aarav</button>
   <section hidden id="chat" role="dialog" aria-label="Ask about Aarav">
-  <header>${orb}<b>Aarav AI</b>
+  <header>${robot()}<b>Aarav AI</b>
   ${action('reset','New chat','M12 5v14M5 12h14')}
   <button id="size" aria-label="Expand chat" title="Expand chat">${expand}</button>
   ${action('close','Minimize chat','M5 12h14')}</header>
-  <main><div id="intro">${orb}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
+  <main><div id="intro">${robot()}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
   <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
   <div role="log" aria-label="Conversation"></div></main>
   <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off">${action('send','Send question','M12 20V4M5 11l7-7 7 7')}</form>
