@@ -18,7 +18,7 @@ module.exports = async (req,res) => {
     const account=process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
     const token=process.env.CLOUDFLARE_API_TOKEN?.trim();
     if(!token || !/^[a-f0-9]{32}$/i.test(account||'')) return fail(503,'cloudflare_configuration');
-    const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/google/gemma-4-26b-a4b-it`,{
+    const response=await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/@cf/meta/llama-3.1-8b-instruct-fp8-fast`,{
       method:'POST',signal:AbortSignal.timeout(18000),redirect:'error',
       headers:{Authorization:'Bearer '+token,'Content-Type':'application/json'},
       body:JSON.stringify({
