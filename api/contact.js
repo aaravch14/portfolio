@@ -23,6 +23,7 @@ module.exports=async(req,res)=>{
     });
     if(!db.ok)return fail(502);
   }catch{return fail(502)}
+  let notification='unconfigured';
   if(token&&to){
     try{
       const result=await fetch('https://api.resend.com/emails',{
@@ -31,8 +32,9 @@ module.exports=async(req,res)=>{
         body:JSON.stringify({from:from||'Portfolio <onboarding@resend.dev>',to:[to],reply_to:email,
           subject:'New portfolio message',text:[name,email,'',message].join('\n')})
       });
+      notification=result.ok?'accepted':'rejected';
       if(!result.ok)console.warn('Notification failed',result.status);
-    }catch{console.warn('Notification unavailable')}
+    }catch{notification='unknown';console.warn('Notification unavailable')}
   }
-  return res.status(201).json({saved:true});
+  return res.status(201).json({saved:true,notification});
 };
