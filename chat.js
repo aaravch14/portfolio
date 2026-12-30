@@ -100,7 +100,9 @@
   form:focus-within{border-color:var(--accent)}
   input{flex:1;min-width:0;padding-left:9px;outline:none;font-size:16px}
   input::placeholder{color:var(--muted)}
-  form button,form button:hover{background:var(--accent);color:var(--bg)}
+  #send{background:#008968;color:white;border-radius:50%;width:44px;height:44px;flex:none;padding:0}
+  #send:hover{background:#00765b}
+  #send svg{fill:currentColor;stroke:none;width:24px;height:24px;margin-left:3px}
   small{font-size:11px;text-align:center;color:var(--muted);padding:9px 4px 13px}
   #grip{position:absolute;left:0;top:0;padding:5px;width:24px;height:24px;cursor:nwse-resize;touch-action:none;color:var(--muted)}
   @media(max-width:560px){header{cursor:auto;padding:9px}#grip{display:none}#intro .robot{width:62px}nav{margin-top:14px}}
@@ -114,7 +116,7 @@
   <main><div id="intro">${robot()}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
   <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
   <div role="log" aria-label="Conversation"></div></main>
-  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button id="mic" type="button" aria-label="Dictate question"></button>${action('send','Send question','M12 20V4M5 11l7-7 7 7')}</form>
+  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button id="mic" type="button" aria-label="Dictate question"></button>${action('send','Send question','M2 3L23 12L2 21V14L16 12L2 10Z')}</form>
   <small role="status">Voice may use your browser’s speech service. Avoid private details.</small>
   <div id="grip" title="Drag to resize">${icon('M5 18L18 5M5 12l7-7')}</div></section>`;
   const el=s=>root.querySelector(s);
