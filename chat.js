@@ -43,57 +43,133 @@
   const host=document.createElement('div');
   document.body.append(host);
   const root=host.attachShadow({mode:'open'});
+  const icon=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+  const orb=`<svg class="orb" aria-hidden="true" viewBox="-52 -52 104 104" fill="none">
+    ${Array.from({length:36},(_,i)=>`<ellipse rx="${34+10*Math.sin(i*Math.PI/9)}" ry="20" transform="rotate(${i*5})" stroke="hsl(${171+i*2} 89% 66%)" stroke-width="1.4" opacity=".84"/>`).join('')}
+  </svg>`;
+  const expand=icon('M4 10V4h6M14 20h6v-6M4 4l6 6m4 4 6 6');
+  const action=(id,title,path)=>`<button id="${id}" title="${title}" aria-label="${title}">${icon(path)}</button>`;
   root.innerHTML=`<style>
-  :host{position:fixed;right:16px;bottom:16px;z-index:1000;color:var(--ink);font:15px/1.45 Arial,sans-serif}
+  :host{position:fixed;right:18px;bottom:max(18px,env(safe-area-inset-bottom));z-index:1000;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
   *{box-sizing:border-box}
-  button,input{font:inherit;color:inherit;border:1px solid var(--line);background:transparent;border-radius:24px;padding:8px 13px}
-  button{cursor:pointer;font-weight:600}
-  button:hover,input:focus{border-color:var(--accent)}
-  #open,form button{background:var(--accent);color:var(--bg)}
-  #open{padding:12px 18px;box-shadow:0 6px 24px #0003}
-  section{background:var(--panel);border:1px solid var(--line);border-radius:22px;width:min(365px,100vw - 32px);height:min(480px,100dvh - 32px);box-shadow:0 14px 60px #0005;display:flex;flex-direction:column}
-  [hidden]{display:none}
-  header,form,nav{display:flex;align-items:center;gap:6px;padding:14px}
-  header{justify-content:space-between;border-bottom:1px solid var(--line);font-size:17px}
-  small{display:block;color:var(--muted);font-size:12px}
-  nav{padding-block:0;flex-wrap:wrap}
-  nav button{color:var(--accent);font-size:13px;padding:6px 9px}
-  input{min-width:0;flex:1;font-size:16px}
-  main{flex:1;overflow:auto;padding:14px;overscroll-behavior:contain}
-  p{border-radius:15px;padding:11px 14px;background:var(--bg);width:fit-content;max-width:93%;margin:0 0 10px;overflow-wrap:anywhere}
-  .user{margin-left:auto;background:var(--accent);color:var(--bg)}
-  a{display:block;margin-top:5px;color:var(--accent)}
+  [hidden]{display:none!important}
+  button,input{font:inherit;color:inherit;border:0;background:none}
+  button{cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:12px;transition:background .18s,color .18s}
+  button:disabled{opacity:.5;cursor:wait}
+  button:hover{color:var(--accent);background:var(--line)}
+  button:focus-visible{outline:2px solid var(--accent)}
+  .orb{width:40px;filter:drop-shadow(0 0 7px #4da6ff70);animation:spin 26s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes rise{from{opacity:0;transform:translateY(9px)}}
+  #open{padding:6px 19px 6px 9px;gap:9px;border-radius:40px;font-weight:650;font-size:14px;background:linear-gradient(var(--panel),var(--panel)) padding-box,linear-gradient(125deg,#58ead7,#8382ff) border-box;border:1px solid transparent;box-shadow:0 6px 28px #0004,0 0 25px #47dbea24}
+  #chat{position:fixed;display:flex;flex-direction:column;overflow:hidden;border-radius:25px;border:1px solid var(--line);background:radial-gradient(ellipse at 40% 0%,#457aef21,transparent 65%),var(--panel);box-shadow:0 24px 90px #0006,0 0 0 1px #60e7fc20;animation:rise .22s ease-out}
+  header,form{display:flex;align-items:center;gap:4px}
+  header{padding:12px 14px;border-bottom:1px solid var(--line);cursor:move;touch-action:none;user-select:none}
+  header b{flex:1;font-size:14px;margin-left:4px}
+  header button,form button{width:38px;height:38px}
+  header button{color:var(--muted)}
+  main{flex:1;overflow:auto;overscroll-behavior:contain;padding:18px;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+  #intro{text-align:center;max-width:415px;margin:auto}
+  #intro .orb{width:86px;display:block;margin:6px auto 12px}
+  h2{font-size:25px;letter-spacing:-1px;margin:0 0 5px}
+  #intro span{color:var(--muted);font-size:14px}
+  nav{display:grid;gap:8px;margin:22px 0 0}
+  nav button{justify-content:flex-start;gap:12px;padding:13px 15px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel),var(--ink) 4%);font-size:14px;text-align:left}
+  nav svg,a{color:var(--accent)}
+  nav button:after{content:'';margin-left:auto;width:7px;height:7px;border-top:1.5px solid var(--muted);border-right:1.5px solid var(--muted);transform:rotate(45deg)}
+  p{border-radius:17px 17px 17px 4px;padding:12px 15px;background:var(--bg);width:fit-content;max-width:92%;margin:0 0 14px;overflow-wrap:anywhere;white-space:pre-wrap;animation:rise .2s}
+  .user{margin-left:auto;background:var(--accent);color:var(--bg);border-radius:17px 17px 4px 17px}
+  a{display:block;margin-top:6px}
+  .waiting{color:var(--muted);animation:pulse .85s infinite alternate}
+  @keyframes pulse{to{opacity:.55}}
+  form{margin:0 14px;padding:7px;border-radius:18px;background:var(--bg);border:1px solid var(--line)}
+  form:focus-within{border-color:var(--accent)}
+  input{flex:1;min-width:0;padding-left:9px;outline:none;font-size:16px}
+  input::placeholder{color:var(--muted)}
+  form button,form button:hover{background:var(--accent);color:var(--bg)}
+  small{font-size:11px;text-align:center;color:var(--muted);padding:9px 4px 13px}
+  #grip{position:absolute;left:0;top:0;padding:5px;width:24px;height:24px;cursor:nwse-resize;touch-action:none;color:var(--muted)}
+  @media(max-width:560px){header{cursor:auto;padding:9px}#grip{display:none}#intro .orb{width:62px}nav{margin-top:14px}}
+  @media(prefers-reduced-motion:reduce){*,.orb,.waiting,#chat{animation:none}}
   </style>
-  <button id="open" aria-expanded="false" aria-controls="chat">✦ Ask about Aarav</button>
+  <button id="open" aria-expanded="false" aria-controls="chat">${orb}Ask about Aarav</button>
   <section hidden id="chat" role="dialog" aria-label="Ask about Aarav">
-  <header><div><b>Ask about Aarav</b><small>AI chat · Cloudflare Workers AI</small></div><button aria-label="Close chat">✕</button></header>
-  <main role="log" aria-label="Conversation"><p>Hi! I can answer questions using Aarav’s portfolio. Your questions go to an AI provider. Please leave out private details.</p></main>
-  <nav><button>Skills</button><button>Projects</button><button>Education</button></nav>
-  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off"><button>Send</button></form></section>`;
+  <header>${orb}<b>Aarav AI</b>
+  ${action('reset','New chat','M12 5v14M5 12h14')}
+  <button id="size" aria-label="Expand chat" title="Expand chat">${expand}</button>
+  ${action('close','Minimize chat','M5 12h14')}</header>
+  <main><div id="intro">${orb}<h2>Ask me about Aarav</h2><span>Explore his work, skills and studies.</span>
+  <nav>${['What has Aarav built?','What are his technical skills?','Where does he study?','How can I contact him?'].map((q,i)=>`<button>${icon(['M3 6h7l2 2h9v12H3z','M7 7l-5 5 5 5m10-10 5 5-5 5M14 4l-4 16','M2 9l10-5 10 5-10 5zM6 12v5q6 5 12 0v-5M22 9v7','M3 5h18v14H3zM3 6l9 7 9-7'][i])}${q}</button>`).join('')}</nav></div>
+  <div role="log" aria-label="Conversation"></div></main>
+  <form><input aria-label="Your question" placeholder="Ask a question…" maxlength="250" required autocomplete="off">${action('send','Send question','M12 20V4M5 11l7-7 7 7')}</form>
+  <small>Cloudflare Workers AI · Leave out private details</small>
+  <div id="grip" title="Drag to resize">${icon('M5 18L18 5M5 12l7-7')}</div></section>`;
   const el=s=>root.querySelector(s);
-  const log=el('main'), input=el('input');
+  const panel=el('#chat'),log=el('[role=log]'),input=el('input'),main=el('main');
+  let box,full=false;
+  const clamp=(x,min,max)=>Math.min(max,Math.max(min,x));
+  function layout(){
+    const v=window.visualViewport,W=v?.width||innerWidth,H=v?.height||innerHeight;
+    const mobile=W<=560, pad=full?0:mobile?8:16;
+    let w=Math.min(box?.w||410,W-2*pad),h=Math.min(box?.h||610,H-2*pad);
+    if(full||mobile){w=W-2*pad;h=H-2*pad}
+    const x=clamp(box?.x??W,pad,W-w-pad),y=clamp(box?.y??H,pad,H-h-pad);
+    Object.assign(panel.style,{width:w+'px',height:h+'px',left:(x+(v?.offsetLeft||0))+'px',top:(y+(v?.offsetTop||0))+'px',borderRadius:full?'0':'23px'});
+    el('#grip').hidden=full;
+  }
+  window.addEventListener('resize',layout);
+  window.visualViewport?.addEventListener('resize',layout);
+  window.visualViewport?.addEventListener('scroll',layout);
+  for(const handle of [el('header'),el('#grip')]){
+    handle.onpointerdown=e=>{
+      if(full||innerWidth<=560||e.target.closest('button')||e.button!==0)return;
+      const {x,y,width:w,height:h}=panel.getBoundingClientRect();
+      handle.setPointerCapture(e.pointerId);
+      handle.onpointermove=m=>{
+        const dx=m.clientX-e.clientX,dy=m.clientY-e.clientY;
+        if(handle.id==='grip'){
+          const width=clamp(w-dx,345,x+w-16),height=clamp(h-dy,355,y+h-16);
+          box={x:x+w-width,y:y+h-height,w:width,h:height};
+        }else box={x:x+dx,y:y+dy,w,h};
+        layout();
+      };
+      handle.onlostpointercapture=()=>handle.onpointermove=null;
+    };
+  }
+  el('#size').onclick=()=>{
+    full=!full;
+    const b=el('#size');
+    b.innerHTML=full?icon('M10 4v6H4m16 4h-6v6M4 4l6 6m4 4 6 6'):expand;
+    b.ariaLabel=b.title=full?'Restore chat':'Expand chat';
+    layout();
+  };
+  el('#reset').onclick=()=>{
+    previous='';log.replaceChildren();el('#intro').hidden=false;input.value='';input.focus();
+  };
   function toggle(open){
     el('#chat').hidden=!open;
     el('#open').hidden=open;
     el('#open').setAttribute('aria-expanded',String(open));
-    (open?input:el('#open')).focus();
+    layout(); (open?el("#close"):el("#open")).focus({preventScroll:true});
   }
   el('#open').onclick=()=>toggle(true);
-  el('header button').onclick=()=>toggle(false);
+  el('#close').onclick=()=>toggle(false);
   root.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)});
   let previous='', pending=false;
   async function ask(q){
     if(!q || pending)return;
+    if(root.activeElement?.closest('nav')) el('#close').focus();
     pending=true;
-    const buttons=root.querySelectorAll('form button,nav button');
+    const buttons=root.querySelectorAll('form button,nav button,#reset');
     buttons.forEach(b=>b.disabled=true);
     const user=document.createElement('p'), reply=document.createElement('p');
     user.className='user';
     user.textContent=q;
     const [,text,url,label]=answer(q);
     reply.textContent='Thinking…';
+    el("#intro").hidden=true;reply.className="waiting";
     log.append(user,reply);
-    log.scrollTop=log.scrollHeight;
+    main.scrollTop=main.scrollHeight;
     try {
       const response=await fetch('/api/chat',{
         method:'POST',headers:{'Content-Type':'application/json'},
@@ -105,6 +181,7 @@
     } catch {
       reply.textContent='AI unavailable · Saved answer — '+text;
     }
+    reply.className="";
     previous=q;
     pending=false;
     buttons.forEach(b=>b.disabled=false);
@@ -116,8 +193,7 @@
       reply.append(link);
     }
     while(log.children.length>41) log.firstChild.remove();
-    log.scrollTop=log.scrollHeight;
-    if(!el("#chat").hidden) input.focus();
+    main.scrollTop=main.scrollHeight;
   }
   el('form').onsubmit=e=>{e.preventDefault();if(pending)return;ask(input.value.trim());input.value=''};
   root.querySelectorAll('nav button').forEach(b=>b.onclick=()=>ask(b.textContent));
